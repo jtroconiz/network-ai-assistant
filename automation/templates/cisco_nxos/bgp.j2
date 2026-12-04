@@ -1,0 +1,24 @@
+{# Cisco NX-OS BGP Configuration Template #}
+feature bgp
+!
+router bgp {{ bgp.asn }}
+  router-id {{ bgp.router_id }}
+  log-neighbor-changes
+{% for neighbor in bgp.neighbors %}
+  neighbor {{ neighbor.ip }}
+    remote-as {{ neighbor.remote_as }}
+    description {{ neighbor.description | default('') }}
+{% if neighbor.update_source is defined %}
+    update-source {{ neighbor.update_source }}
+{% endif %}
+{% if neighbor.password is defined %}
+    password {{ neighbor.password }}
+{% endif %}
+    address-family ipv4 unicast
+{% if neighbor.route_map_in is defined %}
+      route-map {{ neighbor.route_map_in }} in
+{% endif %}
+{% if neighbor.route_map_out is defined %}
+      route-map {{ neighbor.route_map_out }} out
+{% endif %}
+{% endfor %}

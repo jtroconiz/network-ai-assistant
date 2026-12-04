@@ -1,0 +1,66 @@
+flowchart LR
+  User[User_Browser]
+
+  subgraph Frontend
+    Streamlit["Streamlit_UI<br/>:8501<br/>(streamlit/app/pages/03_network_dashboard.py)"]
+    WebUI["Open_WebUI<br/>:8081<br/>(optional)"]
+  end
+
+  subgraph Services
+    API["FastAPI_api<br/>:9000<br/>(api/main.py)"]
+    Agent["Agent_Service<br/>:8100<br/>(agent/app/server.py)"]
+  end
+
+  subgraph AI
+    Ollama["Ollama_LLM<br/>:11434"]
+  end
+
+  subgraph ToolsAndAutomation
+    MCP["MCP_Network_Server<br/>:5000<br/>(mcp-servers/network/network_mcp_server.py)"]
+    Auto["Automation_Server<br/>(Ansible/Netmiko/Nornir/etc.)"]
+  end
+
+  subgraph Integrations
+    NetBox["NetBox<br/>(IPAM/CMDB API)"]
+    LogicMonitor["LogicMonitor<br/>(Monitoring API)"]
+    CloudAPI["Cloud_API<br/>(AWS/Azure/GCP/etc.)"]
+  end
+
+  subgraph NetworkTargets
+    PaloAlto["Palo_Alto<br/>(CLI_or_API)"]
+    CiscoACI["Cisco_ACI<br/>(APIC_API)"]
+    CiscoIOS["Cisco_IOS<br/>(CLI via SSH)<br/>(Ansible)"]
+    Devices["Other_Network_Devices<br/>(Containerlab_or_Prod)"]
+  end
+
+  User -->|"HTTP"| Streamlit
+
+  Streamlit -->|"REST<br/>(API_URL)"| API
+  API -->|"POST /agent/ask<br/>(proxy)"| Agent
+  Agent -->|"LLM reasoning<br/>(OLLAMA_BASE_URL)"| Ollama
+  Agent -->|"Tool calls<br/>(MCP_BASE_URL)"| MCP
+  MCP -->|"run job / tool call"| Auto
+  Auto -->|"SSH/API"| PaloAlto
+  Auto -->|"HTTPS API"| CiscoACI
+  Auto -->|"SSH CLI / Ansible"| CiscoIOS
+  Auto -->|"HTTPS API"| CloudAPI
+  Auto -->|"SSH/API"| Devices
+
+  PaloAlto -->|"outputs"| Auto
+  CiscoACI -->|"outputs"| Auto
+  CiscoIOS -->|"outputs"| Auto
+  CloudAPI -->|"outputs"| Auto
+  Devices -->|"outputs"| Auto
+
+  Auto -.->|"inventory/source_of_truth"| NetBox
+  NetBox -.->|"inventory/metadata"| Auto
+  LogicMonitor -.->|"metrics/alerts"| API
+  API -.->|"optional: push notes/events"| LogicMonitor
+
+  Auto -->|"tool results"| MCP
+  MCP -->|"tool results"| Agent
+  Agent -->|"Answer/summary"| API
+  API -->|"JSON"| Streamlit
+
+  User -.->|"HTTP"| WebUI
+  WebUI -->|"Ollama API"| Ollama

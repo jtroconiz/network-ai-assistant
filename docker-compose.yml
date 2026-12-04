@@ -1,0 +1,154 @@
+# =============================================================================
+# network-ai-lab - Docker Compose
+# =============================================================================
+# Usage:
+#   docker compose up -d --build
+#   docker compose logs -f ollama
+# =============================================================================
+
+networks:
+  network_ai_lab:
+
+services:
+
+  ollama:
+    image: ollama/ollama
+    container_name: nal-ollama
+    networks:
+      - network_ai_lab
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    environment:
+      - OLLAMA_KEEP_ALIVE=5m
+      - OLLAMA_NUM_PARALLEL=1
+      - OLLAMA_MAX_LOADED_MODELS=1
+    volumes:
+      - ./ollama/data:/root/.ollama
+    ports:
+      - "127.0.0.1:${OLLAMA_PORT:-11434}:11434"
+    restart: unless-stopped
+
+  webui:
+    image: ghcr.io/open-webui/open-webui:v0.13.5@sha256:e0dc5a8bf5c71cadf339d1e7b9408b357da75fb2854f82cad57a1609fadf2a22
+    container_name: nal-webui
+    volumes:
+      - ./webui/data:/app/backend/data
+    depends_on:
+      - ollama
+    ports:
+      - "127.0.0.1:${WEBUI_PORT:-8081}:8080"
+    environment:
+      - OLLAMA_BASE_URL=http://ollama:11434
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    networks:
+      - network_ai_lab
+    restart: unless-stopped
+
+  streamlit:
+    build:
+      context: .
+      dockerfile: streamlit/Dockerfile
+    container_name: nal-streamlit
+    ports:
+      - "127.0.0.1:${STREAMLIT_PORT:-8501}:8501"
+    environment:
+      - OLLAMA_BASE_URL=http://ollama:11434
+      - API_URL=http://api:8000
+      - API_PORT=
+      - PUBLIC_API_URL=http://127.0.0.1:${API_PORT:-9000}
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-qwen3.5:4b}
+      - TOPOLOGY_PROFILE=${TOPOLOGY_PROFILE:-enterprise}
+      - MCP_BASE_URL=http://mcp:5000
+      - DRAWBRIDGE_PUBLIC_URL=${DRAWBRIDGE_PUBLIC_URL:-http://127.0.0.1:8571}
+    volumes:
+      - ./automation:/app/automation:ro
+      - ./topology:/app/topology:ro
+    depends_on:
+      - ollama
+      - api
+    networks:
+      - network_ai_lab
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    container_name: nal-api
+    ports:
+      - "127.0.0.1:${API_PORT:-9000}:8000"
+    environment:
+      - AI_PROVIDER=${AI_PROVIDER:-ollama}
+      - OLLAMA_BASE_URL=http://ollama:11434
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-qwen3.5:4b}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - DB_PATH=sqlite:///data/questions.db
+      - MCP_BASE_URL=http://mcp:5000
+      - AGENT_URL=http://agent:8100
+      - TOPOLOGY_PROFILE=${TOPOLOGY_PROFILE:-enterprise}
+    volumes:
+      - ./api/data:/app/data
+    depends_on:
+      - ollama
+      - mcp
+      - agent
+    networks:
+      - network_ai_lab
+    restart: unless-stopped
+
+  agent:
+    build: ./agent
+    container_name: nal-agent
+    ports:
+      - "127.0.0.1:${AGENT_PORT:-8100}:8100"
+    environment:
+      - OLLAMA_BASE_URL=http://ollama:11434
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-qwen3.5:4b}
+      - MCP_BASE_URL=http://mcp:5000
+    depends_on:
+      - ollama
+      - mcp
+    networks:
+      - network_ai_lab
+    restart: unless-stopped
+
+  mcp:
+    build: ./mcp-servers/network
+    container_name: nal-mcp
+    ports:
+      - "127.0.0.1:${MCP_PORT:-5000}:5000"
+    environment:
+      - MCP_TRANSPORT=sse
+      - OLLAMA_BASE_URL=http://ollama:11434
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-qwen3.5:4b}
+      - DEVICE_USERNAME=${DEVICE_USERNAME:-admin}
+      - DEVICE_PASSWORD=${DEVICE_PASSWORD:-}
+      - LAB_TYPE=${LAB_TYPE:-ceos}
+      - TOPOLOGY_ROOT=/app/topology
+    volumes:
+      - ./automation:/app/automation:ro
+      - ./topology:/app/topology:ro
+    depends_on:
+      - ollama
+    networks:
+      - network_ai_lab
+    restart: unless-stopped
+
+  # Optional editor. The image is not on Docker Hub: download the tar from
+  # https://drawbridge.fortiknight.com/download/ and `docker load` it first.
+  # Start with: docker compose --profile drawbridge up -d
+  drawbridge:
+    profiles: ["drawbridge"]
+    image: ${DRAWBRIDGE_IMAGE:-drawbridge:1.8.0-amd64}
+    container_name: nal-drawbridge
+    ports:
+      - "127.0.0.1:${DRAWBRIDGE_PORT:-8571}:8571"
+    networks:
+      - network_ai_lab
+    restart: unless-stopped

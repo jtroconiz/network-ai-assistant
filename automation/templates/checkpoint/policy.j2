@@ -1,0 +1,17 @@
+{# Checkpoint Management API - Policy Template (JSON payload) #}
+{# Use with cpapi or Ansible check_point.mgmt #}
+{% for rule in policy_rules %}
+{
+  "name": "{{ rule.name }}",
+  "layer": "{{ rule.layer | default('Network') }}",
+  "position": "{{ rule.position | default('bottom') }}",
+  "source": {{ rule.source | tojson }},
+  "destination": {{ rule.destination | tojson }},
+  "service": {{ rule.service | default(['Any']) | tojson }},
+  "action": "{{ rule.action | default('Accept') }}",
+  "track": {
+    "type": "{{ rule.track | default('Log') }}"
+  },
+  "comments": "{{ rule.comments | default('') }}"
+}
+{% endfor %}

@@ -1,0 +1,234 @@
+{
+  "meta": {
+    "name": "AICookbook-demo-topology",
+    "version": 1,
+    "description": "Rich sample for local D2 rendering (no external URLs)."
+  },
+  "sites": [
+    { "id": "DC1", "name": "Datacenter East", "code": "DC1" },
+    { "id": "DC2", "name": "Datacenter West", "code": "DC2" },
+    { "id": "HQ", "name": "Headquarters", "code": "HQ" }
+  ],
+  "device_groups": [
+    { "id": "spine", "name": "Spine", "site_id": "DC1" },
+    { "id": "leaf", "name": "Leaf", "site_id": "DC1" },
+    { "id": "wan_edge", "name": "WAN Edge", "site_id": "HQ" }
+  ],
+  "vlans": [
+    { "id": 10, "name": "MGMT", "description": "Out-of-band style" },
+    { "id": 100, "name": "USER", "description": "User VLAN" },
+    { "id": 200, "name": "SERVER", "description": "Server VLAN" },
+    { "id": 999, "name": "NATIVE", "description": "Native / untagged where applicable" }
+  ],
+  "devices": [
+    {
+      "id": "dc1-spine1",
+      "name": "spine1",
+      "site_id": "DC1",
+      "group_id": "spine",
+      "role": "spine",
+      "status": "active",
+      "mgmt_ip": "172.20.30.11",
+      "platform": "Arista EOS",
+      "asn": 65001,
+      "interfaces": [
+        { "name": "Ethernet1", "port": "1", "description": "to leaf1", "mode": "routed", "vlan_ids": [] },
+        { "name": "Ethernet2", "port": "2", "description": "to leaf2", "mode": "routed", "vlan_ids": [] },
+        { "name": "Ethernet3", "port": "3", "description": "to spine2", "mode": "routed", "vlan_ids": [] },
+        { "name": "Management1", "port": "mgmt", "description": "OOB", "mode": "access", "vlan_ids": [10] }
+      ]
+    },
+    {
+      "id": "dc1-spine2",
+      "name": "spine2",
+      "site_id": "DC1",
+      "group_id": "spine",
+      "role": "spine",
+      "status": "active",
+      "mgmt_ip": "172.20.30.12",
+      "platform": "Arista EOS",
+      "asn": 65002,
+      "interfaces": [
+        { "name": "Ethernet1", "port": "1", "description": "to leaf1", "mode": "routed", "vlan_ids": [] },
+        { "name": "Ethernet2", "port": "2", "description": "to leaf2", "mode": "routed", "vlan_ids": [] },
+        { "name": "Ethernet3", "port": "3", "description": "to spine1", "mode": "routed", "vlan_ids": [] }
+      ]
+    },
+    {
+      "id": "dc1-leaf1",
+      "name": "leaf1",
+      "site_id": "DC1",
+      "group_id": "leaf",
+      "role": "leaf",
+      "status": "active",
+      "mgmt_ip": "172.20.30.21",
+      "platform": "Arista EOS",
+      "asn": 65011,
+      "interfaces": [
+        { "name": "Ethernet1", "port": "1", "description": "to spine1", "mode": "routed", "vlan_ids": [] },
+        { "name": "Ethernet2", "port": "2", "description": "to spine2", "mode": "routed", "vlan_ids": [] },
+        { "name": "Ethernet3", "port": "3", "description": "to leaf2", "mode": "routed", "vlan_ids": [] },
+        { "name": "Ethernet10", "port": "10", "description": "server segment", "mode": "trunk", "vlan_ids": [100, 200] }
+      ]
+    },
+    {
+      "id": "dc1-leaf2",
+      "name": "leaf2",
+      "site_id": "DC1",
+      "group_id": "leaf",
+      "role": "leaf",
+      "status": "maintenance",
+      "mgmt_ip": "172.20.30.22",
+      "platform": "Arista EOS",
+      "asn": 65012,
+      "interfaces": [
+        { "name": "Ethernet1", "port": "1", "description": "to spine1", "mode": "routed", "vlan_ids": [] },
+        { "name": "Ethernet2", "port": "2", "description": "to spine2", "mode": "routed", "vlan_ids": [] },
+        { "name": "Ethernet3", "port": "3", "description": "to leaf1", "mode": "routed", "vlan_ids": [] },
+        { "name": "Ethernet10", "port": "10", "description": "server segment", "mode": "trunk", "vlan_ids": [100, 200] }
+      ]
+    },
+    {
+      "id": "hq-wan1",
+      "name": "wan-edge1",
+      "site_id": "HQ",
+      "group_id": "wan_edge",
+      "role": "wan_edge",
+      "status": "active",
+      "mgmt_ip": "10.255.1.1",
+      "platform": "Generic",
+      "asn": null,
+      "interfaces": [
+        { "name": "GigabitEthernet0/0", "port": "0/0", "description": "ISP primary", "mode": "routed", "vlan_ids": [] },
+        { "name": "GigabitEthernet0/1", "port": "0/1", "description": "DC1 uplink", "mode": "routed", "vlan_ids": [] }
+      ]
+    },
+    {
+      "id": "dc2-core1",
+      "name": "core-dc2",
+      "site_id": "DC2",
+      "group_id": "spine",
+      "role": "core",
+      "status": "active",
+      "mgmt_ip": "10.20.0.1",
+      "platform": "Arista EOS",
+      "asn": 65100,
+      "interfaces": [
+        { "name": "Ethernet1", "port": "1", "description": "DCI to DC1", "mode": "routed", "vlan_ids": [] }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "id": "phys-s1-l1",
+      "layer": "physical",
+      "link_type": "fiber",
+      "from_device": "spine1",
+      "from_port": "Ethernet1",
+      "to_device": "leaf1",
+      "to_port": "Ethernet1",
+      "notes": "Fabric uplink"
+    },
+    {
+      "id": "phys-s1-l2",
+      "layer": "physical",
+      "link_type": "fiber",
+      "from_device": "spine1",
+      "from_port": "Ethernet2",
+      "to_device": "leaf2",
+      "to_port": "Ethernet1",
+      "notes": "Fabric uplink"
+    },
+    {
+      "id": "phys-s2-l1",
+      "layer": "physical",
+      "link_type": "fiber",
+      "from_device": "spine2",
+      "from_port": "Ethernet1",
+      "to_device": "leaf1",
+      "to_port": "Ethernet2",
+      "notes": "Fabric uplink"
+    },
+    {
+      "id": "phys-s2-l2",
+      "layer": "physical",
+      "link_type": "fiber",
+      "from_device": "spine2",
+      "from_port": "Ethernet2",
+      "to_device": "leaf2",
+      "to_port": "Ethernet2",
+      "notes": "Fabric uplink"
+    },
+    {
+      "id": "phys-s1-s2",
+      "layer": "physical",
+      "link_type": "fiber",
+      "from_device": "spine1",
+      "from_port": "Ethernet3",
+      "to_device": "spine2",
+      "to_port": "Ethernet3",
+      "notes": "Spine interconnect"
+    },
+    {
+      "id": "phys-l1-l2",
+      "layer": "physical",
+      "link_type": "fiber",
+      "from_device": "leaf1",
+      "from_port": "Ethernet3",
+      "to_device": "leaf2",
+      "to_port": "Ethernet3",
+      "notes": "Leaf peer link"
+    },
+    {
+      "id": "log-vlan100",
+      "layer": "logical",
+      "link_type": "l2_vlan",
+      "vlan_id": 100,
+      "from_device": "leaf1",
+      "from_port": "Ethernet10",
+      "to_device": "leaf2",
+      "to_port": "Ethernet10",
+      "notes": "Stretched VLAN 100 (example)"
+    },
+    {
+      "id": "wan-hq-dc1",
+      "layer": "wan",
+      "link_type": "mpls",
+      "from_device": "wan-edge1",
+      "from_port": "GigabitEthernet0/1",
+      "to_device": "spine1",
+      "to_port": "Management1",
+      "notes": "Simplified WAN path (logical representation)"
+    },
+    {
+      "id": "vpn-site-to-site",
+      "layer": "vpn",
+      "link_type": "ipsec",
+      "from_device": "wan-edge1",
+      "from_port": "GigabitEthernet0/0",
+      "to_device": "core-dc2",
+      "to_port": "Ethernet1",
+      "notes": "IPsec tunnel (overlay)"
+    },
+    {
+      "id": "l3vpn-rr",
+      "layer": "l3vpn",
+      "link_type": "mpbgp",
+      "from_device": "leaf1",
+      "from_port": "loopback",
+      "to_device": "leaf2",
+      "to_port": "loopback",
+      "notes": "VPNv4 peering (symbolic)"
+    },
+    {
+      "id": "dci-dc1-dc2",
+      "layer": "wan",
+      "link_type": "dci",
+      "from_device": "spine1",
+      "from_port": "Ethernet1",
+      "to_device": "core-dc2",
+      "to_port": "Ethernet1",
+      "notes": "DCI (simplified)"
+    }
+  ]
+}

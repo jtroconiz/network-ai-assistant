@@ -1,0 +1,202 @@
+{
+  "meta": {
+    "name": "Network Dashboard (mock)",
+    "version": 1,
+    "description": "Derived from mock_data.py — 12 devices across DC1, DC2, Branch-1 with BGP/OSPF/CDP-LLDP links"
+  },
+  "sites": [
+    { "id": "dc1",    "name": "Data Center 1", "code": "DC1"  },
+    { "id": "dc2",    "name": "Data Center 2", "code": "DC2"  },
+    { "id": "branch1","name": "Branch-1",       "code": "BRN1" }
+  ],
+  "device_groups": [
+    { "id": "dc1-core",       "name": "Core Routers",   "site_id": "dc1"     },
+    { "id": "dc1-dist",       "name": "Distribution",   "site_id": "dc1"     },
+    { "id": "dc1-access",     "name": "Access",         "site_id": "dc1"     },
+    { "id": "dc1-fw",         "name": "Firewalls",      "site_id": "dc1"     },
+    { "id": "dc1-wan",        "name": "WAN / MPLS",     "site_id": "dc1"     },
+    { "id": "dc2-core",       "name": "Edge Routers",   "site_id": "dc2"     },
+    { "id": "branch1-access", "name": "Branch Access",  "site_id": "branch1" }
+  ],
+  "vlans": [
+    { "id": 10,  "name": "Servers",     "description": "Server VLAN" },
+    { "id": 20,  "name": "Workstations","description": "User VLAN"   },
+    { "id": 100, "name": "Transit-L3",  "description": "Layer-3 transit to core" },
+    { "id": 200, "name": "MGMT",        "description": "Out-of-band management"  },
+    { "id": 300, "name": "DMZ",         "description": "Demilitarised zone"       }
+  ],
+  "devices": [
+    {
+      "id": "core-rtr1", "name": "core-rtr1",
+      "site_id": "dc1", "group_id": "dc1-core",
+      "role": "core_router", "status": "active",
+      "mgmt_ip": "10.255.0.1", "platform": "Cisco ASR 1001-X (IOS-XE 17.9.4)",
+      "asn": 65100,
+      "interfaces": [
+        { "name": "GigabitEthernet0/0/0", "port": "Gi0/0/0", "description": "Uplink ISP-A",     "mode": "routed" },
+        { "name": "GigabitEthernet0/0/1", "port": "Gi0/0/1", "description": "Uplink ISP-B",     "mode": "routed" },
+        { "name": "TenGigE0/1/0",         "port": "Te0/1/0", "description": "To dist-sw1",      "mode": "routed" },
+        { "name": "TenGigE0/1/1",         "port": "Te0/1/1", "description": "To dist-sw2",      "mode": "routed" },
+        { "name": "GigabitEthernet0/0/2", "port": "Gi0/0/2", "description": "To wan-rtr1",      "mode": "routed" },
+        { "name": "Loopback0",            "port": "Lo0",     "description": "Router-ID 10.255.0.1", "mode": "routed" }
+      ]
+    },
+    {
+      "id": "core-rtr2", "name": "core-rtr2",
+      "site_id": "dc1", "group_id": "dc1-core",
+      "role": "core_router", "status": "active",
+      "mgmt_ip": "10.255.0.2", "platform": "Cisco ASR 1001-X (IOS-XE 17.9.4)",
+      "asn": 65100,
+      "interfaces": [
+        { "name": "GigabitEthernet0/0/0", "port": "Gi0/0/0", "description": "To core-rtr1",  "mode": "routed" },
+        { "name": "TenGigE0/1/0",         "port": "Te0/1/0", "description": "To dist-sw1",   "mode": "routed" },
+        { "name": "TenGigE0/1/1",         "port": "Te0/1/1", "description": "To dist-sw2",   "mode": "routed" },
+        { "name": "Loopback0",            "port": "Lo0",     "description": "Router-ID 10.255.0.2", "mode": "routed" }
+      ]
+    },
+    {
+      "id": "dist-sw1", "name": "dist-sw1",
+      "site_id": "dc1", "group_id": "dc1-dist",
+      "role": "distribution", "status": "active",
+      "mgmt_ip": "10.255.1.1", "platform": "Cisco Nexus 9336C (NX-OS 10.3(4))",
+      "interfaces": [
+        { "name": "Ethernet1/1", "port": "Eth1/1", "description": "Uplink core-rtr1", "mode": "routed" },
+        { "name": "Ethernet1/2", "port": "Eth1/2", "description": "To access-sw1",   "mode": "trunk"  },
+        { "name": "Ethernet1/3", "port": "Eth1/3", "description": "To access-sw2",   "mode": "trunk"  },
+        { "name": "Ethernet1/4", "port": "Eth1/4", "description": "To int-fw1",       "mode": "routed" }
+      ]
+    },
+    {
+      "id": "dist-sw2", "name": "dist-sw2",
+      "site_id": "dc1", "group_id": "dc1-dist",
+      "role": "distribution", "status": "active",
+      "mgmt_ip": "10.255.1.2", "platform": "Cisco Nexus 9336C (NX-OS 10.3(4))",
+      "interfaces": [
+        { "name": "Ethernet1/1", "port": "Eth1/1", "description": "Uplink core-rtr2", "mode": "routed" },
+        { "name": "Ethernet1/2", "port": "Eth1/2", "description": "To access-sw1",    "mode": "trunk"  },
+        { "name": "Ethernet1/3", "port": "Eth1/3", "description": "To access-sw2",    "mode": "trunk"  }
+      ]
+    },
+    {
+      "id": "access-sw1", "name": "access-sw1",
+      "site_id": "dc1", "group_id": "dc1-access",
+      "role": "access", "status": "active",
+      "mgmt_ip": "10.255.2.1", "platform": "Cisco Catalyst 9300 (IOS-XE 17.6.5)",
+      "interfaces": [
+        { "name": "GigabitEthernet1/0/1", "port": "Gi1/0/1", "description": "Uplink dist-sw1", "mode": "trunk" },
+        { "name": "GigabitEthernet1/0/2", "port": "Gi1/0/2", "description": "Uplink dist-sw2", "mode": "trunk" }
+      ]
+    },
+    {
+      "id": "access-sw2", "name": "access-sw2",
+      "site_id": "dc1", "group_id": "dc1-access",
+      "role": "access", "status": "active",
+      "mgmt_ip": "10.255.2.2", "platform": "Cisco Catalyst 9300 (IOS-XE 17.6.5)",
+      "interfaces": [
+        { "name": "GigabitEthernet1/0/1", "port": "Gi1/0/1", "description": "Uplink dist-sw1", "mode": "trunk" },
+        { "name": "GigabitEthernet1/0/2", "port": "Gi1/0/2", "description": "Uplink dist-sw2", "mode": "trunk" }
+      ]
+    },
+    {
+      "id": "edge-fw1", "name": "edge-fw1",
+      "site_id": "dc1", "group_id": "dc1-fw",
+      "role": "firewall", "status": "active",
+      "mgmt_ip": "10.255.10.1", "platform": "Palo Alto PA-3260 (PAN-OS 11.1.2)",
+      "zones": ["Trust", "DMZ", "Untrust"],
+      "interfaces": [
+        { "name": "ethernet1/1", "port": "e1/1", "description": "Outside (Internet)", "mode": "routed" },
+        { "name": "ethernet1/2", "port": "e1/2", "description": "DMZ",                "mode": "routed" },
+        { "name": "ethernet1/3", "port": "e1/3", "description": "Inside (LAN)",       "mode": "routed" }
+      ]
+    },
+    {
+      "id": "edge-fw2", "name": "edge-fw2",
+      "site_id": "dc1", "group_id": "dc1-fw",
+      "role": "firewall", "status": "active",
+      "mgmt_ip": "10.255.10.2", "platform": "Palo Alto PA-3260 (PAN-OS 11.1.2)",
+      "zones": ["Trust", "DMZ", "Untrust"],
+      "interfaces": [
+        { "name": "ethernet1/1", "port": "e1/1", "description": "Outside (Internet)", "mode": "routed" },
+        { "name": "ethernet1/2", "port": "e1/2", "description": "DMZ",                "mode": "routed" },
+        { "name": "ethernet1/3", "port": "e1/3", "description": "Inside (LAN)",       "mode": "routed" }
+      ]
+    },
+    {
+      "id": "int-fw1", "name": "int-fw1",
+      "site_id": "dc1", "group_id": "dc1-fw",
+      "role": "firewall", "status": "active",
+      "mgmt_ip": "10.255.11.1", "platform": "Check Point 6200 (R81.20)",
+      "zones": ["Trust", "Internal"],
+      "interfaces": [
+        { "name": "eth0", "port": "eth0", "description": "To dist-sw1",   "mode": "routed" },
+        { "name": "eth1", "port": "eth1", "description": "Internal LAN",   "mode": "routed" }
+      ]
+    },
+    {
+      "id": "wan-rtr1", "name": "wan-rtr1",
+      "site_id": "dc1", "group_id": "dc1-wan",
+      "role": "wan_edge", "status": "maintenance",
+      "mgmt_ip": "10.255.0.20", "platform": "Cisco ASR 920 (IOS-XE 17.3.6)",
+      "asn": 65100,
+      "interfaces": [
+        { "name": "GigabitEthernet0/0/0", "port": "Gi0/0/0", "description": "To core-rtr1",  "mode": "routed" },
+        { "name": "GigabitEthernet0/0/1", "port": "Gi0/0/1", "description": "MPLS WAN uplink","mode": "routed" }
+      ]
+    },
+    {
+      "id": "edge-rtr1", "name": "edge-rtr1",
+      "site_id": "dc2", "group_id": "dc2-core",
+      "role": "edge_router", "status": "active",
+      "mgmt_ip": "10.255.0.10", "platform": "Cisco ISR 4451 (IOS-XE 17.6.5)",
+      "asn": 65200,
+      "interfaces": [
+        { "name": "GigabitEthernet0/0/0", "port": "Gi0/0/0", "description": "WAN to wan-rtr1", "mode": "routed" },
+        { "name": "GigabitEthernet0/0/1", "port": "Gi0/0/1", "description": "To branch-sw1",   "mode": "routed" }
+      ]
+    },
+    {
+      "id": "branch-sw1", "name": "branch-sw1",
+      "site_id": "branch1", "group_id": "branch1-access",
+      "role": "access", "status": "active",
+      "mgmt_ip": "10.255.3.1", "platform": "Arista 7050X3 (EOS 4.31.1F)",
+      "interfaces": [
+        { "name": "Ethernet1", "port": "Et1", "description": "Uplink to edge-rtr1", "mode": "routed" }
+      ]
+    }
+  ],
+  "links": [
+    { "id": "ph-01", "layer": "physical", "link_type": "10GE",        "from_device": "core-rtr1", "from_port": "Te0/1/0",  "to_device": "dist-sw1",  "to_port": "Eth1/1" },
+    { "id": "ph-02", "layer": "physical", "link_type": "10GE",        "from_device": "core-rtr1", "from_port": "Te0/1/1",  "to_device": "dist-sw2",  "to_port": "Eth1/1" },
+    { "id": "ph-03", "layer": "physical", "link_type": "10GE",        "from_device": "core-rtr2", "from_port": "Te0/1/0",  "to_device": "dist-sw1",  "to_port": "Eth1/5" },
+    { "id": "ph-04", "layer": "physical", "link_type": "10GE",        "from_device": "core-rtr2", "from_port": "Te0/1/1",  "to_device": "dist-sw2",  "to_port": "Eth1/5" },
+    { "id": "ph-05", "layer": "physical", "link_type": "1GE",         "from_device": "dist-sw1",  "from_port": "Eth1/2",   "to_device": "access-sw1","to_port": "Gi1/0/1" },
+    { "id": "ph-06", "layer": "physical", "link_type": "1GE",         "from_device": "dist-sw1",  "from_port": "Eth1/3",   "to_device": "access-sw2","to_port": "Gi1/0/1" },
+    { "id": "ph-07", "layer": "physical", "link_type": "1GE",         "from_device": "dist-sw2",  "from_port": "Eth1/2",   "to_device": "access-sw1","to_port": "Gi1/0/2" },
+    { "id": "ph-08", "layer": "physical", "link_type": "1GE",         "from_device": "dist-sw2",  "from_port": "Eth1/3",   "to_device": "access-sw2","to_port": "Gi1/0/2" },
+    { "id": "ph-09", "layer": "physical", "link_type": "1GE",         "from_device": "edge-fw1",  "from_port": "e1/3",     "to_device": "core-rtr1", "to_port": "Gi0/0/0" },
+    { "id": "ph-10", "layer": "physical", "link_type": "1GE",         "from_device": "edge-fw2",  "from_port": "e1/3",     "to_device": "core-rtr2", "to_port": "Gi0/0/0" },
+    { "id": "ph-11", "layer": "physical", "link_type": "1GE",         "from_device": "int-fw1",   "from_port": "eth0",     "to_device": "dist-sw1",  "to_port": "Eth1/4" },
+    { "id": "ph-12", "layer": "physical", "link_type": "1GE",         "from_device": "wan-rtr1",  "from_port": "Gi0/0/0",  "to_device": "core-rtr1", "to_port": "Gi0/0/2" },
+    { "id": "ph-13", "layer": "physical", "link_type": "WAN-circuit",  "from_device": "wan-rtr1",  "from_port": "Gi0/0/1",  "to_device": "edge-rtr1", "to_port": "Gi0/0/0" },
+    { "id": "ph-14", "layer": "physical", "link_type": "1GE",         "from_device": "edge-rtr1", "from_port": "Gi0/0/1",  "to_device": "branch-sw1","to_port": "Et1" },
+
+    { "id": "bgp-01", "layer": "routing_protocol", "link_type": "iBGP", "protocol": "bgp",  "from_device": "core-rtr1", "from_port": "Lo0", "to_device": "core-rtr2", "to_port": "Lo0",      "notes": "AS 65100 iBGP mesh" },
+    { "id": "bgp-02", "layer": "routing_protocol", "link_type": "eBGP", "protocol": "bgp",  "from_device": "core-rtr1", "from_port": "Gi0/0/2","to_device": "wan-rtr1",  "to_port": "Gi0/0/0", "notes": "AS 65100 -> PE" },
+    { "id": "bgp-03", "layer": "routing_protocol", "link_type": "eBGP", "protocol": "bgp",  "from_device": "wan-rtr1",  "from_port": "Gi0/0/1","to_device": "edge-rtr1", "to_port": "Gi0/0/0", "notes": "AS 65100 -> AS 65200" },
+
+    { "id": "ospf-01", "layer": "routing_protocol", "link_type": "OSPF area 0", "protocol": "ospf", "from_device": "core-rtr1", "from_port": "Te0/1/0",  "to_device": "dist-sw1", "to_port": "Eth1/1" },
+    { "id": "ospf-02", "layer": "routing_protocol", "link_type": "OSPF area 0", "protocol": "ospf", "from_device": "core-rtr1", "from_port": "Te0/1/1",  "to_device": "dist-sw2", "to_port": "Eth1/1" },
+    { "id": "ospf-03", "layer": "routing_protocol", "link_type": "OSPF area 0", "protocol": "ospf", "from_device": "core-rtr2", "from_port": "Te0/1/0",  "to_device": "dist-sw1", "to_port": "Eth1/5" },
+    { "id": "ospf-04", "layer": "routing_protocol", "link_type": "OSPF area 2", "protocol": "ospf", "from_device": "core-rtr2", "from_port": "Te0/1/1",  "to_device": "dist-sw2", "to_port": "Eth1/5", "notes": "area 0.0.0.2" },
+
+    { "id": "cdp-01", "layer": "cdp_lldp", "link_type": "CDP",  "from_device": "core-rtr1",  "from_port": "Te0/1/0",  "to_device": "dist-sw1",   "to_port": "Eth1/1" },
+    { "id": "cdp-02", "layer": "cdp_lldp", "link_type": "CDP",  "from_device": "core-rtr1",  "from_port": "Te0/1/1",  "to_device": "dist-sw2",   "to_port": "Eth1/1" },
+    { "id": "cdp-03", "layer": "cdp_lldp", "link_type": "CDP",  "from_device": "core-rtr2",  "from_port": "Te0/1/0",  "to_device": "dist-sw1",   "to_port": "Eth1/5" },
+    { "id": "cdp-04", "layer": "cdp_lldp", "link_type": "CDP",  "from_device": "core-rtr2",  "from_port": "Te0/1/1",  "to_device": "dist-sw2",   "to_port": "Eth1/5" },
+    { "id": "cdp-05", "layer": "cdp_lldp", "link_type": "CDP",  "from_device": "dist-sw1",   "from_port": "Eth1/2",   "to_device": "access-sw1", "to_port": "Gi1/0/1" },
+    { "id": "cdp-06", "layer": "cdp_lldp", "link_type": "CDP",  "from_device": "dist-sw1",   "from_port": "Eth1/3",   "to_device": "access-sw2", "to_port": "Gi1/0/1" },
+    { "id": "cdp-07", "layer": "cdp_lldp", "link_type": "LLDP", "from_device": "dist-sw2",   "from_port": "Eth1/2",   "to_device": "access-sw1", "to_port": "Gi1/0/2" },
+    { "id": "cdp-08", "layer": "cdp_lldp", "link_type": "LLDP", "from_device": "dist-sw2",   "from_port": "Eth1/3",   "to_device": "access-sw2", "to_port": "Gi1/0/2" },
+    { "id": "cdp-09", "layer": "cdp_lldp", "link_type": "LLDP", "from_device": "edge-rtr1",  "from_port": "Gi0/0/1",  "to_device": "branch-sw1", "to_port": "Et1" }
+  ]
+}

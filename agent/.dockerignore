@@ -1,0 +1,17 @@
+# Send only reviewed build inputs. Add new files individually.
+**
+!Dockerfile
+!app/__init__.py
+!app/agents/__init__.py
+!app/agents/config_reviewer.py
+!app/agents/network_analyst.py
+!app/chains/__init__.py
+!app/config.py
+!app/rag/__init__.py
+!app/rag/documents/.gitkeep
+!app/server.py
+!app/tools/__init__.py
+!app/tools/mcp_tools.py
+!requirements.txt
+!requirements.lock
+!tests/.gitkeep

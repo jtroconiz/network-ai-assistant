@@ -1,0 +1,18 @@
+{# Palo Alto Security Policy Template (PAN-OS XML set commands) #}
+{% for rule in security_rules %}
+set rulebase security rules "{{ rule.name }}" from {{ rule.source_zone }}
+set rulebase security rules "{{ rule.name }}" to {{ rule.destination_zone }}
+set rulebase security rules "{{ rule.name }}" source {{ rule.source | default('any') }}
+set rulebase security rules "{{ rule.name }}" destination {{ rule.destination | default('any') }}
+set rulebase security rules "{{ rule.name }}" application {{ rule.application | default('any') }}
+set rulebase security rules "{{ rule.name }}" service {{ rule.service | default('application-default') }}
+set rulebase security rules "{{ rule.name }}" action {{ rule.action | default('allow') }}
+{% if rule.log_forwarding is defined %}
+set rulebase security rules "{{ rule.name }}" log-setting {{ rule.log_forwarding }}
+{% endif %}
+set rulebase security rules "{{ rule.name }}" log-start {{ rule.log_start | default('no') }}
+set rulebase security rules "{{ rule.name }}" log-end {{ rule.log_end | default('yes') }}
+{% if rule.description is defined %}
+set rulebase security rules "{{ rule.name }}" description "{{ rule.description }}"
+{% endif %}
+{% endfor %}

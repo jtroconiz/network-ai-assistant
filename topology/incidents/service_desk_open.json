@@ -1,0 +1,118 @@
+{
+  "meta": {
+    "source": "Service Desk (mock)",
+    "description": "Simulated open incidents for Incidents page."
+  },
+  "incidents": [
+    {
+      "id": "INC0012847",
+      "summary": "BGP session down on spine1 — leaf1 peer Idle",
+      "priority": "P1",
+      "assigned_group": "Network Operations",
+      "assignee": "Demo operator",
+      "state": "Open",
+      "opened_at": "2026-06-18T06:20:00Z",
+      "last_status": "In Progress",
+      "last_update": "2026-06-18T11:45:00Z"
+    },
+    {
+      "id": "INC0012831",
+      "summary": "Azure vm-web-01 high CPU — application timeouts",
+      "priority": "P2",
+      "assigned_group": "Cloud Platform",
+      "assignee": "Demo operator",
+      "state": "Open",
+      "opened_at": "2026-06-17T14:00:00Z",
+      "last_status": "Escalated",
+      "last_update": "2026-06-18T10:15:00Z"
+    },
+    {
+      "id": "INC0012819",
+      "summary": "MPLS VPN customer A — prefix not advertised",
+      "priority": "P2",
+      "assigned_group": "Network Operations",
+      "assignee": null,
+      "state": "Open",
+      "opened_at": "2026-06-16T09:30:00Z",
+      "last_status": "Pending Assignment",
+      "last_update": "2026-06-17T16:00:00Z"
+    },
+    {
+      "id": "INC0012805",
+      "summary": "Firewall rule change request — DMZ to app tier",
+      "priority": "P3",
+      "assigned_group": "Security",
+      "assignee": "Demo operator",
+      "state": "Open",
+      "opened_at": "2026-06-15T11:00:00Z",
+      "last_status": "Pending Customer",
+      "last_update": "2026-06-18T08:00:00Z"
+    },
+    {
+      "id": "INC0012798",
+      "summary": "Datacenter UPS maintenance window coordination",
+      "priority": "P3",
+      "assigned_group": "Datacenter",
+      "assignee": null,
+      "state": "Open",
+      "opened_at": "2026-06-14T07:45:00Z",
+      "last_status": "Scheduled",
+      "last_update": "2026-06-16T12:30:00Z"
+    },
+    {
+      "id": "INC0012782",
+      "summary": "Leaf2 interface Ethernet3 flapping — CRC errors",
+      "priority": "P2",
+      "assigned_group": "Network Operations",
+      "assignee": "Demo operator",
+      "state": "Open",
+      "opened_at": "2026-06-13T18:20:00Z",
+      "last_status": "In Progress",
+      "last_update": "2026-06-18T09:50:00Z"
+    },
+    {
+      "id": "INC0012770",
+      "summary": "NSG nsg-app — review inbound rule exception",
+      "priority": "P4",
+      "assigned_group": "Cloud Platform",
+      "assignee": null,
+      "state": "Open",
+      "opened_at": "2026-06-12T10:00:00Z",
+      "last_status": "Awaiting Approval",
+      "last_update": "2026-06-15T14:20:00Z"
+    },
+    {
+      "id": "INC0012763",
+      "summary": "Core switch SNMP polling failures — monitoring gap",
+      "priority": "P3",
+      "assigned_group": "Network Operations",
+      "assignee": "Demo operator",
+      "state": "Open",
+      "opened_at": "2026-06-11T22:15:00Z",
+      "last_status": "In Progress",
+      "last_update": "2026-06-18T07:30:00Z"
+    },
+    {
+      "id": "INC0012755",
+      "summary": "Certificate expiry warning — api gateway prod",
+      "priority": "P2",
+      "assigned_group": "Security",
+      "assignee": null,
+      "state": "Open",
+      "opened_at": "2026-06-10T08:00:00Z",
+      "last_status": "Pending Vendor",
+      "last_update": "2026-06-17T11:00:00Z"
+    },
+    {
+      "id": "INC0012740",
+      "summary": "New site WAN link — config template request",
+      "priority": "P4",
+      "assigned_group": "Network Operations",
+      "assignee": "Demo operator",
+      "state": "Open",
+      "opened_at": "2026-06-08T15:30:00Z",
+      "last_status": "In Progress",
+      "last_update": "2026-06-18T06:00:00Z"
+    }
+  ]
+}

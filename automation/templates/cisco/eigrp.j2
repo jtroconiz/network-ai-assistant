@@ -1,0 +1,32 @@
+{# Cisco IOS/IOS-XE EIGRP Named Mode Configuration Template #}
+router eigrp {{ eigrp.instance_name }}
+ !
+ address-family ipv4 unicast autonomous-system {{ eigrp.asn }}
+  !
+  af-interface default
+   passive-interface
+{% if eigrp.authentication is defined %}
+   authentication mode {{ eigrp.authentication.mode | default('md5') }}
+   authentication key-chain {{ eigrp.authentication.keychain }}
+{% endif %}
+  exit-af-interface
+  !
+{% for interface in eigrp.active_interfaces | default([]) %}
+  af-interface {{ interface }}
+   no passive-interface
+  exit-af-interface
+  !
+{% endfor %}
+{% for network in eigrp.networks %}
+  network {{ network.address }} {{ network.wildcard }}
+{% endfor %}
+  !
+  topology base
+{% if eigrp.redistribute is defined %}
+{% for source in eigrp.redistribute %}
+   redistribute {{ source.protocol }}{% if source.route_map is defined %} route-map {{ source.route_map }}{% endif %}
+
+{% endfor %}
+{% endif %}
+  exit-af-topology
+ exit-address-family

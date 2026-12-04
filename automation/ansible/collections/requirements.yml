@@ -1,0 +1,28 @@
+---
+# Ansible Galaxy collections for network automation
+# Install with: ansible-galaxy collection install -r collections/requirements.yml
+
+collections:
+  # Cisco IOS / IOS-XE (Catalyst, ASR)
+  - name: cisco.ios
+    version: ">=8.0.0"
+
+  # Cisco NX-OS (Nexus)
+  - name: cisco.nxos
+    version: ">=8.0.0"
+
+  # Checkpoint firewalls
+  - name: check_point.mgmt
+    version: ">=6.0.0"
+
+  # Palo Alto firewalls
+  - name: paloaltonetworks.panos
+    version: ">=2.20.0"
+
+  # General network modules
+  - name: ansible.netcommon
+    version: ">=7.0.0"
+
+  # Utilities
+  - name: ansible.utils
+    version: ">=4.0.0"

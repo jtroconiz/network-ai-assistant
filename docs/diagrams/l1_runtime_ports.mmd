@@ -1,0 +1,47 @@
+flowchart LR
+  Browser[User_Browser]
+
+  Streamlit["Streamlit<br/>:8501"]
+  API["FastAPI_api<br/>:9000"]
+  Agent["Agent_Service<br/>:8100"]
+  Ollama["Ollama<br/>:11434"]
+  MCP["MCP_Network_Server<br/>:5000<br/>(SSE_/sse + REST_/api)"]
+  Auto["Automation_Server<br/>(Ansible/Netmiko/Nornir)"]
+
+  PaloAlto["Palo_Alto<br/>(CLI_or_API)"]
+  CiscoACI["Cisco_ACI_APIC<br/>(API)"]
+  CiscoIOS["Cisco_IOS<br/>(SSH_CLI_+_Ansible)"]
+  CloudAPI["Cloud_API<br/>(HTTPS)"]
+  Other["Other_Devices<br/>(SSH/API)"]
+
+  NetBox["NetBox<br/>(API)"]
+  LogicMonitor["LogicMonitor<br/>(API)"]
+  WebUI["Open_WebUI<br/>:8081"]
+
+  Browser -->|"HTTP"| Streamlit
+
+  Streamlit -->|"HTTP REST<br/>(API_URL)"| API
+  API -->|"HTTP POST /agent/ask"| Agent
+  Agent -->|"HTTP<br/>(OLLAMA_BASE_URL)"| Ollama
+  Agent -->|"HTTP<br/>(MCP_BASE_URL)"| MCP
+
+  MCP -->|"HTTP job request"| Auto
+  Auto -->|"SSH/API"| PaloAlto
+  Auto -->|"HTTPS API"| CiscoACI
+  Auto -->|"SSH CLI / Ansible"| CiscoIOS
+  Auto -->|"HTTPS API"| CloudAPI
+  Auto -->|"SSH/API"| Other
+
+  PaloAlto -->|"outputs"| Auto
+  CiscoACI -->|"outputs"| Auto
+  CiscoIOS -->|"outputs"| Auto
+  CloudAPI -->|"outputs"| Auto
+  Other -->|"outputs"| Auto
+
+  Auto -->|"results"| MCP
+
+  Auto -.->|"inventory sync"| NetBox
+  Backend -.->|"metrics/alerts ingest"| LogicMonitor
+
+  Browser -.->|"HTTP"| WebUI
+  WebUI -->|"HTTP<br/>(OLLAMA_API_BASE_URL)"| Ollama

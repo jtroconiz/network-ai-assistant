@@ -1,0 +1,59 @@
+---
+# Nornir group definitions - one per platform
+
+cisco_ios:
+  platform: ios
+  connection_options:
+    netmiko:
+      extras:
+        device_type: cisco_ios
+    napalm:
+      extras:
+        optional_args:
+          transport: ssh
+
+cisco_iosxe:
+  platform: ios
+  connection_options:
+    netmiko:
+      extras:
+        device_type: cisco_xe
+    napalm:
+      extras:
+        optional_args:
+          transport: ssh
+
+cisco_nxos:
+  platform: nxos_ssh
+  connection_options:
+    netmiko:
+      extras:
+        device_type: cisco_nxos
+    napalm:
+      extras: {}
+
+arista_eos:
+  platform: eos
+  connection_options:
+    netmiko:
+      extras:
+        device_type: arista_eos
+    napalm:
+      extras:
+        optional_args:
+          transport: ssh
+
+paloalto:
+  platform: panos
+  connection_options:
+    netmiko:
+      extras:
+        device_type: paloalto_panos
+  data:
+    vendor: paloalto
+
+checkpoint:
+  platform: checkpoint
+  data:
+    vendor: checkpoint
+    api_port: 443

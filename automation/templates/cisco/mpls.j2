@@ -1,0 +1,19 @@
+{# Cisco IOS/IOS-XE MPLS LDP Configuration Template #}
+mpls label protocol ldp
+mpls ldp router-id {{ mpls.router_id_interface | default('Loopback0') }} force
+!
+{% for interface in mpls.interfaces %}
+interface {{ interface }}
+ mpls ip
+!
+{% endfor %}
+{% if mpls.vpn is defined %}
+{% for vrf in mpls.vpn %}
+ip vrf {{ vrf.name }}
+ rd {{ vrf.rd }}
+{% for rt in vrf.route_targets | default([]) %}
+ route-target {{ rt.direction }} {{ rt.value }}
+{% endfor %}
+!
+{% endfor %}
+{% endif %}

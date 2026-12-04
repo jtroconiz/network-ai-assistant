@@ -1,0 +1,37 @@
+! Leaf2 - Arista cEOS configuration
+hostname leaf2
+!
+! Replace this comment with a local username command using a password hash.
+!
+interface Ethernet1
+   no switchport
+   ip address 10.0.2.1/31
+   description to-spine1
+!
+interface Ethernet2
+   no switchport
+   ip address 10.0.4.1/31
+   description to-spine2
+!
+interface Ethernet3
+   no switchport
+   ip address 10.0.200.1/31
+   description to-leaf1
+!
+interface Loopback0
+   ip address 10.255.1.2/32
+!
+ip routing
+!
+router bgp 65012
+   router-id 10.255.1.2
+   neighbor 10.0.2.0 remote-as 65001
+   neighbor 10.0.4.0 remote-as 65002
+   !
+   address-family ipv4
+      network 10.255.1.2/32
+!
+management api http-commands
+   no shutdown
+!
+end

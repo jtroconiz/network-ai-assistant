@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="firewall">
+  <rect x="8" y="10" width="48" height="44" rx="6" fill="#c0392b" stroke="#922b21" stroke-width="2"/>
+  <path d="M14 22h36M14 32h36M14 42h28" stroke="#fadbd8" stroke-width="3" stroke-linecap="round"/>
+</svg>

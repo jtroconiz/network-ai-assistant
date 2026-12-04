@@ -1,0 +1,24 @@
+# Send only reviewed build inputs. Add new files individually.
+**
+!Dockerfile
+!helpers/__init__.py
+!helpers/ansible_runner.py
+!helpers/constants.py
+!helpers/netmiko_helpers.py
+!network_mcp_server.py
+!prompts/troubleshoot_bgp.txt
+!requirements.txt
+!requirements.lock
+!resources/__init__.py
+!resources/inventory.py
+!resources/topology.py
+!tools/__init__.py
+!tools/apply_config.py
+!tools/explain_config.py
+!tools/generate_config.py
+!tools/get_bgp_neighbors.py
+!tools/get_device_info.py
+!tools/get_interfaces.py
+!tools/health_check.py
+!tools/interface_admin.py
+!tools/run_show_command.py

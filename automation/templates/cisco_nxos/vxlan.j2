@@ -1,0 +1,20 @@
+{# Cisco NX-OS VxLAN EVPN Configuration Template #}
+feature nv overlay
+feature vn-segment-vlan-based
+nv overlay evpn
+!
+{% for vlan in vxlan.vlans %}
+vlan {{ vlan.id }}
+  name {{ vlan.name }}
+  vn-segment {{ vlan.vni }}
+!
+{% endfor %}
+!
+interface nve1
+  no shutdown
+  host-reachability protocol bgp
+  source-interface {{ vxlan.source_interface | default('loopback1') }}
+{% for vlan in vxlan.vlans %}
+  member vni {{ vlan.vni }}
+    ingress-replication protocol bgp
+{% endfor %}

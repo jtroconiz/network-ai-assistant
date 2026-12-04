@@ -1,0 +1,167 @@
+{
+  "meta": {
+    "provider": "azure",
+    "subscription": "demo-subscription",
+    "subscription_id": "00000000-0000-0000-0000-000000000001",
+    "region_default": "eastus",
+    "description": "Simulated Azure inventory for Cloud page (mock data)."
+  },
+  "resource_groups": [
+    { "name": "rg-prod", "location": "eastus" },
+    { "name": "rg-dev", "location": "westeurope" }
+  ],
+  "virtual_machines": [
+    {
+      "name": "vm-web-01",
+      "resource_group": "rg-prod",
+      "location": "eastus",
+      "size": "Standard_B2s",
+      "power_state": "Running",
+      "provisioning_state": "Succeeded",
+      "os": "Linux (Ubuntu 22.04)",
+      "nics": [
+        {
+          "name": "nic-web-01",
+          "private_ip": "10.10.1.4",
+          "public_ip": "20.42.15.101",
+          "subnet": "snet-app",
+          "nsg": "nsg-app"
+        }
+      ]
+    },
+    {
+      "name": "vm-api-01",
+      "resource_group": "rg-prod",
+      "location": "eastus",
+      "size": "Standard_D2s_v5",
+      "power_state": "Running",
+      "provisioning_state": "Succeeded",
+      "os": "Linux (Ubuntu 22.04)",
+      "nics": [
+        {
+          "name": "nic-api-01",
+          "private_ip": "10.10.2.10",
+          "public_ip": null,
+          "subnet": "snet-backend",
+          "nsg": "nsg-backend"
+        },
+        {
+          "name": "nic-api-01-mgmt",
+          "private_ip": "10.10.99.10",
+          "public_ip": null,
+          "subnet": "snet-mgmt",
+          "nsg": "nsg-mgmt"
+        }
+      ]
+    },
+    {
+      "name": "vm-db-01",
+      "resource_group": "rg-prod",
+      "location": "eastus",
+      "size": "Standard_E4s_v5",
+      "power_state": "Deallocated",
+      "provisioning_state": "Succeeded",
+      "os": "Linux (RHEL 9)",
+      "nics": [
+        {
+          "name": "nic-db-01",
+          "private_ip": "10.10.3.20",
+          "public_ip": null,
+          "subnet": "snet-data",
+          "nsg": "nsg-data"
+        }
+      ]
+    },
+    {
+      "name": "vm-jump-01",
+      "resource_group": "rg-prod",
+      "location": "eastus",
+      "size": "Standard_B1s",
+      "power_state": "Stopped",
+      "provisioning_state": "Succeeded",
+      "os": "Windows Server 2022",
+      "nics": [
+        {
+          "name": "nic-jump-01",
+          "private_ip": "10.10.99.5",
+          "public_ip": "20.42.15.200",
+          "subnet": "snet-mgmt",
+          "nsg": "nsg-mgmt"
+        }
+      ]
+    },
+    {
+      "name": "vm-dev-01",
+      "resource_group": "rg-dev",
+      "location": "westeurope",
+      "size": "Standard_B2ms",
+      "power_state": "Running",
+      "provisioning_state": "Succeeded",
+      "os": "Linux (Ubuntu 24.04)",
+      "nics": [
+        {
+          "name": "nic-dev-01",
+          "private_ip": "10.20.1.8",
+          "public_ip": null,
+          "subnet": "snet-dev",
+          "nsg": "nsg-dev"
+        }
+      ]
+    },
+    {
+      "name": "vm-dev-02",
+      "resource_group": "rg-dev",
+      "location": "westeurope",
+      "size": "Standard_B1s",
+      "power_state": "Deallocated",
+      "provisioning_state": "Succeeded",
+      "os": "Linux (Ubuntu 24.04)",
+      "nics": [
+        {
+          "name": "nic-dev-02",
+          "private_ip": "10.20.1.9",
+          "public_ip": null,
+          "subnet": "snet-dev",
+          "nsg": "nsg-dev"
+        }
+      ]
+    }
+  ],
+  "network_security_groups": [
+    {
+      "name": "nsg-app",
+      "resource_group": "rg-prod",
+      "location": "eastus",
+      "rules_count": 12,
+      "associated_nics": ["nic-web-01"]
+    },
+    {
+      "name": "nsg-backend",
+      "resource_group": "rg-prod",
+      "location": "eastus",
+      "rules_count": 8,
+      "associated_nics": ["nic-api-01"]
+    },
+    {
+      "name": "nsg-data",
+      "resource_group": "rg-prod",
+      "location": "eastus",
+      "rules_count": 6,
+      "associated_nics": ["nic-db-01"]
+    },
+    {
+      "name": "nsg-mgmt",
+      "resource_group": "rg-prod",
+      "location": "eastus",
+      "rules_count": 15,
+      "associated_nics": ["nic-api-01-mgmt", "nic-jump-01"]
+    },
+    {
+      "name": "nsg-dev",
+      "resource_group": "rg-dev",
+      "location": "westeurope",
+      "rules_count": 4,
+      "associated_nics": ["nic-dev-01", "nic-dev-02"]
+    }
+  ]
+}

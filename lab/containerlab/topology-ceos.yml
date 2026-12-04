@@ -1,0 +1,79 @@
+# =============================================================================
+# network-ai-lab Lab Topology - Containerlab (Arista cEOS)
+# =============================================================================
+# Usage (from WSL):
+#   1. Import cEOS image (one time):
+#        docker import cEOS-lab-4.35.1F.tar ceos:4.35.1F
+#        Advisory 0135 includes 4.35.1F. The first fix on this train is 4.35.3F.
+#        Keep this tag until that image is imported locally. Do not pull it from Docker Hub.
+#
+#   2. Deploy the lab:
+#        sudo containerlab deploy --topo topology-ceos.yml
+#
+#   3. Connect MCP container to the lab management network:
+#        docker network connect clab-network-ai-lab-mgmt nal-mcp
+#
+#   4. Destroy the lab:
+#        sudo containerlab destroy --topo topology-ceos.yml
+#
+# Prerequisites:
+#   - Containerlab installed in WSL
+#   - Arista cEOS image imported (see step 1 above)
+#
+# Network diagram:
+#
+#   [spine1] ---- [spine2]
+#     |    \    /    |
+#     |     \  /     |
+#     |      \/      |
+#     |      /\      |
+#     |     /  \     |
+#     |    /    \    |
+#   [leaf1] ---- [leaf2]
+#
+# Management network: 172.20.30.0/24
+#   spine1: 172.20.30.11
+#   spine2: 172.20.30.12
+#   leaf1:  172.20.30.21
+#   leaf2:  172.20.30.22
+#
+# =============================================================================
+
+name: network-ai-lab
+
+mgmt:
+  network: clab-network-ai-lab-mgmt
+  ipv4-subnet: 172.20.30.0/24
+
+topology:
+  defaults:
+    kind: ceos
+
+  nodes:
+    spine1:
+      image: ceos:4.35.1F
+      mgmt-ipv4: 172.20.30.11
+      startup-config: configs-ceos/spine1.cfg
+
+    spine2:
+      image: ceos:4.35.1F
+      mgmt-ipv4: 172.20.30.12
+      startup-config: configs-ceos/spine2.cfg
+
+    leaf1:
+      image: ceos:4.35.1F
+      mgmt-ipv4: 172.20.30.21
+      startup-config: configs-ceos/leaf1.cfg
+
+    leaf2:
+      image: ceos:4.35.1F
+      mgmt-ipv4: 172.20.30.22
+      startup-config: configs-ceos/leaf2.cfg
+
+  links:
+    - endpoints: ["spine1:eth1", "leaf1:eth1"]
+    - endpoints: ["spine1:eth2", "leaf2:eth1"]
+    - endpoints: ["spine2:eth1", "leaf1:eth2"]
+    - endpoints: ["spine2:eth2", "leaf2:eth2"]
+    - endpoints: ["spine1:eth3", "spine2:eth3"]
+    - endpoints: ["leaf1:eth3", "leaf2:eth3"]

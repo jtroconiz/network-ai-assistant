@@ -1,0 +1,38 @@
+! Spine1 - Arista cEOS configuration
+hostname spine1
+!
+! Replace this comment with a local username command using a password hash.
+!
+interface Ethernet1
+   no switchport
+   ip address 10.0.1.0/31
+   description to-leaf1
+!
+interface Ethernet2
+   no switchport
+   ip address 10.0.2.0/31
+   description to-leaf2
+!
+interface Ethernet3
+   no switchport
+   ip address 10.0.100.0/31
+   description to-spine2
+!
+interface Loopback0
+   ip address 10.255.0.1/32
+!
+ip routing
+!
+router bgp 65001
+   router-id 10.255.0.1
+   neighbor 10.0.1.1 remote-as 65011
+   neighbor 10.0.2.1 remote-as 65012
+   neighbor 10.0.100.1 remote-as 65002
+   !
+   address-family ipv4
+      network 10.255.0.1/32
+!
+management api http-commands
+   no shutdown
+!
+end

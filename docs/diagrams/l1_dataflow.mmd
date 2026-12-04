@@ -1,0 +1,45 @@
+flowchart LR
+  User[User]
+  Streamlit[Streamlit_UI]
+  Backend[FastAPI_Backend]
+  Agent[LangChain_ReAct_Agent]
+  LLM[Ollama_LLM]
+  MCP[MCP_Network_Tools]
+  Auto[Automation_Server]
+
+  PaloAlto[Palo_Alto_CLI_or_API]
+  CiscoACI[Cisco_ACI_APIC_API]
+  CiscoIOS[Cisco_IOS_CLI_Ansible]
+  CloudAPI[Cloud_API]
+  Other[Other_Devices]
+
+  NetBox[NetBox_IPAM_CMDB]
+  LogicMonitor[LogicMonitor_Monitoring]
+
+  User -->|"refresh/open dashboard"| Streamlit
+
+  Streamlit -->|"request metrics/summaries"| Backend
+  Backend -->|"ask agent (question + context)"| Agent
+  Agent -->|"reasoning prompt"| LLM
+  Agent -->|"tool requests"| MCP
+  MCP -->|"dispatch job"| Auto
+
+  Auto -->|"query/config"| PaloAlto
+  Auto -->|"query/config"| CiscoACI
+  Auto -->|"query/config"| CiscoIOS
+  Auto -->|"query/config"| CloudAPI
+  Auto -->|"query/config"| Other
+
+  PaloAlto -->|"outputs"| Auto
+  CiscoACI -->|"outputs"| Auto
+  CiscoIOS -->|"outputs"| Auto
+  CloudAPI -->|"outputs"| Auto
+  Other -->|"outputs"| Auto
+
+  Auto -.->|"inventory"| NetBox
+  LogicMonitor -.->|"metrics/alerts"| Backend
+
+  Auto -->|"structured results"| MCP
+  MCP -->|"structured results"| Agent
+  Agent -->|"summary + findings"| Backend
+  Backend -->|"dashboard payload"| Streamlit
